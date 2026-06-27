@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css">
+<title>Mercado Fácil Pro</title>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+    <div class="login-box">
+        <h2>🔐 Login Admin</h2>
+
+        <input type="text" id="user" placeholder="Usuário">
+        <input type="password" id="pass" placeholder="Senha">
+
+        <button onclick="logar()">Entrar</button>
+
+        <p id="erro"></p>
+
+        <p style="color:blue;cursor:pointer" onclick="mostrarRecuperacao()">
+            Esqueci minha senha
+        </p>
+    </div>
+</div>
+
+<!-- SISTEMA -->
+<div id="sistema" style="display:none;">
+
+<div class="topo">
+<h1>🛒 Mercado Fácil Pro</h1>
+<input type="text" placeholder="Pesquisar produto ou cliente...">
+</div>
+
+<div class="container">
+
+<div class="menu">
+
+<h3>MENU</h3>
+
+<button onclick="abrirDashboard()">📊 Dashboard</button>
+<button onclick="abrirVenda()">🛒 Nova Venda</button>
+<button onclick="abrirProdutos()">📦 Produtos</button>
+<button onclick="abrirClientes()">👥 Clientes</button>
+<button onclick="abrirFiado()">💳 Fiado</button>
+<button onclick="abrirCaixa()">💰 Caixa</button>
+<button onclick="abrirConfig()">⚙ Configurações</button>
+<button onclick="sair()">🚪 Sair</button>
+
+</div>
+
+<div class="conteudo">
+
+<!-- CARDS -->
+<div class="cards">
+
+<div class="card">
+<h3>💰 Caixa Hoje</h3>
+<h1 id="caixa">---</h1>
+</div>
+
+<div class="card">
+<h3>📦 Produtos</h3>
+<h1 id="totalProdutos">0</h1>
+</div>
+
+<div class="card">
+<h3>👥 Clientes</h3>
+<h1 id="totalClientes">0</h1>
+</div>
+
+<div class="card alerta">
+<h3>⚠ Fiado</h3>
+<h1 id="fiado">0</h1>
+</div>
+
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" style="display:none;background:white;padding:15px;margin-top:20px;border-radius:8px;">
+<h2>📊 Dashboard</h2>
+
+<p>💰 Caixa Bruto: <span id="dashCaixa">0</span></p>
+<p>📦 Produtos Vendidos: <span id="dashVendidos">0</span></p>
+<p>👥 Clientes: <span id="dashClientes">0</span></p>
+</div>
+
+<!-- PRODUTOS -->
+<div id="produtos" style="display:none;background:white;padding:15px;margin-top:20px;border-radius:8px;">
+<h2>📦 Produtos</h2>
+
+<input id="nomeProduto" placeholder="Nome do produto">
+<input id="precoProduto" placeholder="Preço">
+<button onclick="cadastrarProduto()">Cadastrar</button>
+
+<h3>Estoque</h3>
+<ul id="listaProdutos"></ul>
+
+<h3>Vendidos</h3>
+<ul id="listaVendidos"></ul>
+</div>
+
+<!-- CLIENTES -->
+<div id="clientes" style="display:none;background:white;padding:15px;margin-top:20px;border-radius:8px;">
+<h2>👥 Clientes</h2>
+
+<input id="nomeCliente" placeholder="Nome cliente">
+<button onclick="cadastrarCliente()">Cadastrar</button>
+
+<ul id="listaClientes"></ul>
+</div>
+
+<!-- FIADO -->
+<div id="fiadoBox" style="display:none;background:white;padding:15px;margin-top:20px;border-radius:8px;">
+<h2>💳 Fiado</h2>
+
+<select id="clienteFiado"></select>
+<input id="valorFiado" placeholder="Valor fiado">
+<button onclick="registrarFiado()">Registrar</button>
+
+<ul id="listaFiado"></ul>
+</div>
+
+<!-- CAIXA -->
+<div id="caixaBox" style="display:none;background:white;padding:15px;margin-top:20px;border-radius:8px;">
+<h2>💰 Caixa</h2>
+<p>Saldo Bruto: <span id="caixaTotal">0</span></p>
+</div>
+
+<!-- CONFIG -->
+<div id="config" style="display:none;background:white;padding:15px;margin-top:20px;border-radius:8px;">
+<h2>⚙ Configurações</h2>
+
+<h3>Alterar Senha</h3>
+<input id="novaSenha" placeholder="Nova senha">
+<button onclick="alterarSenha()">Salvar</button>
+
+<h3>Ajuda</h3>
+<p>Sistema simples de mercado: produtos, clientes e vendas offline.</p>
+</div>
+
+<!-- VENDA -->
+<div id="venda" style="display:none;background:white;padding:15px;margin-top:20px;border-radius:8px;">
+<h2>🛒 Nova Venda</h2>
+
+<input type="text" id="codigoProduto" placeholder="Código do produto">
+<button onclick="adicionarVenda()">Adicionar</button>
+
+<h3>Total: R$ <span id="totalVenda">0</span></h3>
+
+<button onclick="finalizarVenda()">Finalizar Venda</button>
+
+<ul id="listaVenda"></ul>
+</div>
+
+</div>
+</div>
+
+<script>
+// ===== DADOS =====
+let senhaAdmin = localStorage.getItem("senhaAdmin") || "1234";
+
+let produtos = JSON.parse(localStorage.getItem("produtos")) || [];
+let clientes = JSON.parse(localStorage.getItem("clientes")) || [];
+let fiados = JSON.parse(localStorage.getItem("fiados")) || [];
+
+let caixa = 0;
+let vendidos = 0;
+let vendaAtual = 0;
+let itensVenda = [];
+
+// ===== LOGIN =====
+async function logar() {
+    const user = document.getElementById("user").value;
+    const pass = document.getElementById("pass").value;
+
+    const res = await fetch("http://localhost:3000/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user, pass })
+    });
+
+    const data = await res.json();
+
+    if (data.ok) {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("sistema").style.display = "block";
+        atualizarTudo();
+    } else {
+        document.getElementById("erro").innerText = "Login inválido";
+    }
+}
+
+// ===== PRODUTOS =====
+function abrirProdutos() {
+    esconderTelas();
+    document.getElementById("produtos").style.display = "block";
+    atualizarProdutos();
+}
+
+function cadastrarProduto() {
+    let nome = document.getElementById("nomeProduto").value;
+    let preco = document.getElementById("precoProduto").value;
+
+    produtos.push({ nome, preco, vendido: false });
+    localStorage.setItem("produtos", JSON.stringify(produtos));
+
+    atualizarProdutos();
+}
+
+function atualizarProdutos() {
+    let lista = document.getElementById("listaProdutos");
+    lista.innerHTML = "";
+
+    produtos.forEach(p => {
+        let li = document.createElement("li");
+        li.innerText = `${p.nome} - R$ ${p.preco}`;
+        lista.appendChild(li);
+    });
+
+    document.getElementById("totalProdutos").innerText = produtos.length;
+}
+
+// ===== CLIENTES =====
+function abrirClientes() {
+    esconderTelas();
+    document.getElementById("clientes").style.display = "block";
+    atualizarClientes();
+}
+
+function cadastrarCliente() {
+    let nome = document.getElementById("nomeCliente").value;
+
+    clientes.push({ nome });
+    localStorage.setItem("clientes", JSON.stringify(clientes));
+
+    atualizarClientes();
+}
+
+function atualizarClientes() {
+    let lista = document.getElementById("listaClientes");
+    lista.innerHTML = "";
+
+    clientes.forEach(c => {
+        let li = document.createElement("li");
+        li.innerText = c.nome;
+        lista.appendChild(li);
+    });
+
+    document.getElementById("totalClientes").innerText = clientes.length;
+
+    // dropdown fiado
+    let sel = document.getElementById("clienteFiado");
+    if (sel) {
+        sel.innerHTML = "";
+        clientes.forEach(c => {
+            let opt = document.createElement("option");
+            opt.innerText = c.nome;
+            sel.appendChild(opt);
+        });
+    }
+}
+
+// ===== FIADO =====
+function abrirFiado() {
+    esconderTelas();
+    document.getElementById("fiadoBox").style.display = "block";
+    atualizarFiado();
+}
+
+function registrarFiado() {
+    let cliente = document.getElementById("clienteFiado").value;
+    let valor = document.getElementById("valorFiado").value;
+
+    fiados.push({ cliente, valor });
+    localStorage.setItem("fiados", JSON.stringify(fiados));
+
+    atualizarFiado();
+}
+
+function atualizarFiado() {
+    let lista = document.getElementById("listaFiado");
+    lista.innerHTML = "";
+
+    fiados.forEach(f => {
+        let li = document.createElement("li");
+        li.innerText = `${f.cliente} - R$ ${f.valor}`;
+        lista.appendChild(li);
+    });
+
+    document.getElementById("fiado").innerText = fiados.length;
+}
+
+// ===== CAIXA =====
+function abrirCaixa() {
+    esconderTelas();
+    document.getElementById("caixaBox").style.display = "block";
+    document.getElementById("caixaTotal").innerText = caixa;
+}
+
+// ===== CONFIG =====
+function abrirConfig() {
+    esconderTelas();
+    document.getElementById("config").style.display = "block";
+}
+
+function alterarSenha() {
+    let nova = document.getElementById("novaSenha").value;
+    senhaAdmin = nova;
+    localStorage.setItem("senhaAdmin", nova);
+    alert("Senha alterada!");
+}
+
+// ===== VENDA =====
+function adicionarVenda() {
+    let codigo = document.getElementById("codigoProduto").value;
+    if (!codigo) return;
+
+    let valor = Math.floor(Math.random() * 50) + 10;
+
+    vendaAtual += valor;
+    vendidos++;
+
+    itensVenda.push("Produto " + codigo + " - R$ " + valor);
+
+    atualizarVenda();
+}
+
+function atualizarVenda() {
+    document.getElementById("totalVenda").innerText = vendaAtual;
+
+    let lista = document.getElementById("listaVenda");
+    lista.innerHTML = "";
+
+    itensVenda.forEach(i => {
+        let li = document.createElement("li");
+        li.innerText = i;
+        lista.appendChild(li);
+    });
+}
+
+function finalizarVenda() {
+    caixa += vendaAtual;
+
+    alert("Venda finalizada: R$ " + vendaAtual);
+
+    vendaAtual = 0;
+    itensVenda = [];
+
+    atualizarVenda();
+    atualizarTudo();
+}
+
+// ===== UTIL =====
+function abrirDashboard() {
+    esconderTelas();
+    document.getElementById("dashboard").style.display = "block";
+
+    document.getElementById("dashCaixa").innerText = caixa;
+    document.getElementById("dashVendidos").innerText = vendidos;
+    document.getElementById("dashClientes").innerText = clientes.length;
+}
+
+function abrirVenda() {
+    esconderTelas();
+    document.getElementById("venda").style.display = "block";
+}
+
+function esconderTelas() {
+    document.querySelectorAll("#sistema > .container > .conteudo > div")
+    .forEach(d => d.style.display = "none");
+}
+
+function atualizarTudo() {
+    atualizarProdutos();
+    atualizarClientes();
+    atualizarFiado();
+}
+
+// sair
+function sair(){
+    location.reload();
+}
+</script>
+
+</body>
+</html>

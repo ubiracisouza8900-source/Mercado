@@ -1,0 +1,166 @@
+
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI, sans-serif;
+}
+
+body{
+    background:#f1f5f9;
+}
+
+.topo{
+    height:70px;
+    background:#0f172a;
+    color:white;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 20px;
+}
+
+.topo h1{
+    font-size:24px;
+}
+
+.topo input{
+    padding:10px;
+    width:300px;
+    border:none;
+    border-radius:8px;
+}
+
+.container{
+    display:flex;
+}
+
+.menu{
+    width:250px;
+    min-height:100vh;
+    background:#1e293b;
+    padding:20px;
+}
+
+.menu h3{
+    color:white;
+    margin-bottom:20px;
+}
+
+.menu button{
+    width:100%;
+    border:none;
+    background:#334155;
+    color:white;
+    padding:14px;
+    margin-bottom:10px;
+    border-radius:8px;
+    cursor:pointer;
+    text-align:left;
+}
+
+.menu button:hover{
+    background:#2563eb;
+}
+
+.conteudo{
+    flex:1;
+    padding:20px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 2px 10px rgba(0,0,0,.1);
+}
+
+.card h3{
+    color:#666;
+    margin-bottom:10px;
+}
+
+.card h1{
+    color:#2563eb;
+}
+
+.alerta h1{
+    color:red;
+}
+
+.botoes{
+    margin-top:20px;
+    display:flex;
+    gap:10px;
+}
+
+.botoes button{
+    padding:12px 20px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    color:white;
+}
+
+.venda{
+    background:#16a34a;
+}
+
+.produto{
+    background:#2563eb;
+}
+
+.cliente{
+    background:#9333ea;
+}
+
+.tabela{
+    margin-top:25px;
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,.1);
+}
+
+.tabela h2{
+    margin-bottom:15px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    background:#2563eb;
+    color:white;
+}
+
+th,td{
+    padding:12px;
+    border:1px solid #ddd;
+}
+
+.status-ok{
+    color:green;
+    font-weight:bold;
+}
+
+.status-pendente{
+    color:red;
+    font-weight:bold;
+}
+
+.rodape{
+    margin-top:20px;
+    text-align:center;
+    color:#666;
+}
+
